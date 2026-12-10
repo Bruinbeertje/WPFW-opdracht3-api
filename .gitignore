@@ -361,3 +361,5 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Eigen uitleg, alleen lokaal
+UITLEG-REACT.md

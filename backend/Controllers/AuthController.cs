@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using WPFW_opdracht.Dtos;
 using WPFW_opdracht.Services;
 namespace WPFW_opdracht.Controllers;
@@ -42,5 +43,11 @@ public class AuthController : ControllerBase
         await _authService.LogoutAsync();
         return Ok();
     }
-}
 
+    [HttpGet("me")]
+    [Authorize] // niet ingelogd = 401
+    public ActionResult<MeResponse> Me()
+    {
+        return Ok(_authService.GetMe(User));
+    }
+}

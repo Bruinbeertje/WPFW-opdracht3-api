@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using WPFW_opdracht.Data.Entities;
 using WPFW_opdracht.Dtos;
@@ -36,5 +37,14 @@ public class AuthService : IAuthService
     public async Task LogoutAsync()
     {
         await _signInManager.SignOutAsync();
+    }
+
+    public MeResponse GetMe(ClaimsPrincipal user)
+    {
+        return new MeResponse
+        {
+            Email = user.FindFirstValue(ClaimTypes.Name) ?? "",
+            Roles = user.FindAll(ClaimTypes.Role).Select(claim => claim.Value).ToList()
+        };
     }
 }

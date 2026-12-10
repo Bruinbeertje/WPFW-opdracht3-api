@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using System.Net;
 using System.Net.Http.Json;
 using WPFW_opdracht.Data.Entities;
+using WPFW_opdracht.Dtos;
 
 namespace WPFW.Tests;
 
@@ -102,5 +103,38 @@ public class AuthApiTests : IClassFixture<TestApiFactory>
         // Assert
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         Assert.False(response.Headers.Contains("Set-Cookie"));
+    }
+
+    [Fact]
+    public async Task Me_Ingelogd_Geeft200EnRolGast()
+    {
+        // Arrange
+        var client = _factory.CreateClient();
+        var email = $"{Guid.NewGuid()}@test.local";
+        var password = $"Tt-{Guid.NewGuid()}!1";
+        await client.PostAsJsonAsync("/api/Auth/register", new { email, password });
+        await client.PostAsJsonAsync("/api/Auth/login", new { email, password });
+
+        // Act
+        var response = await client.GetAsync("/api/Auth/me");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var me = await response.Content.ReadFromJsonAsync<MeResponse>();
+        Assert.Equal(email, me!.Email);
+        Assert.Contains("Gast", me.Roles);
+    }
+
+    [Fact]
+    public async Task Me_NietIngelogd_Geeft401()
+    {
+        // Arrange
+        var client = _factory.CreateClient();
+
+        // Act
+        var response = await client.GetAsync("/api/Auth/me");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 }
