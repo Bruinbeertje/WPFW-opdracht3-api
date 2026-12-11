@@ -1,0 +1,36 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f1f3f7;
+  color: #161b26;
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: #1f5fd1;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  padding: 8px 12px;
+  border: 1px solid #8a93a6;
+  border-radius: 6px;
+}
+
+button {
+  background: #1f5fd1;
+  border-color: #1f5fd1;
+  color: white;
+  cursor: pointer;
+}
+
+.text {
+  white-space: pre-wrap;
+}
