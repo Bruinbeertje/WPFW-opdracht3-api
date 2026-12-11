@@ -1,0 +1,14 @@
+.info,
+.error {
+  padding: 10px 14px;
+  border-radius: 6px;
+}
+
+.info {
+  background: #e1eafb;
+}
+
+.error {
+  background: #fbe3e0;
+  color: #8f1d10;
+}

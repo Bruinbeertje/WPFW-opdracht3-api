@@ -1,0 +1,16 @@
+.card {
+  background: white;
+  border: 1px solid #d6dbe5;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.card h2 {
+  margin: 0;
+}
+
+.buttons {
+  display: flex;
+  gap: 8px;
+}
