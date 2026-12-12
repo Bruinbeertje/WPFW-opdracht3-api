@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import * as authApi from "../api/auth";
+import { resetCsrfToken } from "../api/client";
 
 const AuthContext = createContext(null);
 
@@ -21,6 +22,7 @@ export function AuthProvider({ children }) {
 
   async function login(email, password) {
     await authApi.login(email, password);
+    resetCsrfToken(); // na login is de oude CSRF-token niet meer geldig
     await loadUser();
   }
 
@@ -31,6 +33,7 @@ export function AuthProvider({ children }) {
 
   async function logout() {
     await authApi.logout();
+    resetCsrfToken(); // na logout is de oude CSRF-token niet meer geldig
     setUser(null);
   }
 

@@ -4,6 +4,20 @@ const MESSAGES = {
   403: "Je bent wel ingelogd, maar je rol mag dit niet. Alleen een Editor of Admin mag dit.",
   404: "Dit item bestaat niet (meer).",
 };
+let csrfToken = null;
+
+async function getCsrfToken() {
+  if (!csrfToken) {
+    const response = await fetch("/api/security/csrf", { credentials: "include", cache: "no-store" });
+    const data = await response.json();
+    csrfToken = data.token;
+  }
+  return csrfToken;
+}
+
+export function resetCsrfToken() {
+  csrfToken = null;
+}
 
 export class ApiError extends Error {
   constructor(status, body) {
@@ -24,10 +38,17 @@ function getFieldErrors(body) {
 }
 
 export async function apiRequest(path, method = "GET", data) {
+  const headers = { "Content-Type": "application/json" };
+
+  // alleen (POST, PUT, DELETE) hebben een CSRF-token nodig
+  if (method !== "GET") {
+    headers["X-CSRF-TOKEN"] = await getCsrfToken();
+  }
+
   const response = await fetch("/api" + path, {
     method,
     credentials: "include",
-    headers: { "Content-Type": "application/json" },
+    headers,
     body: JSON.stringify(data),
   });
 
