@@ -116,11 +116,10 @@ jobs:
       - name: Nieuwe frontend-versie
         run: |
           set -euo pipefail
-          API_HOST=$(az containerapp show -g "$RESOURCE_GROUP" -n "$API_APP" \
-            --query properties.configuration.ingress.fqdn -o tsv)
+          # binnen de omgeving bereikt nginx de interne API via de app-naam
           az containerapp update -g "$RESOURCE_GROUP" -n "$WEB_APP" \
             --image "$IMAGE_PREFIX/portfolio-web:$GITHUB_SHA" \
-            --set-env-vars "API_ORIGIN=https://$API_HOST" --output none
+            --set-env-vars "API_ORIGIN=http://$API_APP" --output none
           az containerapp ingress enable -g "$RESOURCE_GROUP" -n "$WEB_APP" \
             --type external --target-port 8080 --transport auto --output none
       - name: URL in de workflow tonen
