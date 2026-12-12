@@ -1,0 +1,16 @@
+**/bin
+**/obj
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+!**/.env.example
+.git
+.vs
+**/*.user
+**/*.pfx
+**/TestResults
+out
+
+**/*.db
+**/*.db-*

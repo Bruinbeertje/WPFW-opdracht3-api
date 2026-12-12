@@ -1,0 +1,46 @@
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest   # ← SQL Server-image in plaats van postgres
+    environment:
+      ACCEPT_EULA: "Y"                                  # ← SQL Server start alleen als je de licentie accepteert
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Vul MSSQL_SA_PASSWORD in .env in}   # ← wachtwoord van de beheerder "sa", uit .env
+    volumes:
+      - portfolio-data:/var/opt/mssql                   # ← hier bewaart SQL Server zijn databasebestanden
+    ports:
+      # Alleen lokaal bereikbaar, ook voor SSMS of dotnet ef op je laptop.
+      - "127.0.0.1:14330:1433"                          # ← SQL Server luistert op 1433; op je laptop via 14330
+    healthcheck:
+      # ← vraagt SQL Server om "SELECT 1"; lukt dat, dan is de database klaar
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s                                 # ← SQL Server start langzamer, dus eerst 20 s geduld
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        API_PROJECT: "backend/WPFW opdracht.csproj"     # ← jouw projectbestand (aanhalingstekens vanwege de spatie)
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      # ← jouw naam is DefaultConnection; "db" is de naam van de service hierboven
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=PortfolioDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
+    depends_on:
+      db:
+        condition: service_healthy                      # API start pas als de healthcheck van db slaagt
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    environment:
+      API_ORIGIN: http://api:8080                       # Nginx stuurt /api door naar de api-service
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - api
+
+volumes:
+  portfolio-data:                                       # ← het benoemde volume, met de nieuwe naam

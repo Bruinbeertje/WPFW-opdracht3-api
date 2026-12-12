@@ -363,3 +363,8 @@ MigrationBackup/
 FodyWeavers.xsd
 # Eigen uitleg, alleen lokaal
 UITLEG-REACT.md
+
+# Environment files
+.env
+.env.*
+!.env.example
