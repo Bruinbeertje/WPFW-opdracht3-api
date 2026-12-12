@@ -21,6 +21,7 @@ public class AuthApiTests : IClassFixture<TestApiFactory>
     {
         // Arrange
         var client = _factory.CreateClient();
+        await TestApiFactory.AddCsrfTokenAsync(client);
         var email = $"{Guid.NewGuid()}@test.local";
         var password = $"Tt-{Guid.NewGuid()}!1";
 
@@ -41,6 +42,7 @@ public class AuthApiTests : IClassFixture<TestApiFactory>
     {
         // Arrange
         var client = _factory.CreateClient();
+        await TestApiFactory.AddCsrfTokenAsync(client);
         var email = $"{Guid.NewGuid()}@test.local";
         var password = $"Tt-{Guid.NewGuid()}!1";
         var nieuw = new { email, password };
@@ -60,6 +62,7 @@ public class AuthApiTests : IClassFixture<TestApiFactory>
     {
         // Arrange
         var client = _factory.CreateClient();
+        await TestApiFactory.AddCsrfTokenAsync(client);
         var nieuw = new { email = $"{Guid.NewGuid()}@test.local", password = "123" };
 
         // Act
@@ -76,6 +79,7 @@ public class AuthApiTests : IClassFixture<TestApiFactory>
     {
         // Arrange
         var client = _factory.CreateClient();
+        await TestApiFactory.AddCsrfTokenAsync(client);
         var email = $"{Guid.NewGuid()}@test.local";
         var password = $"Tt-{Guid.NewGuid()}!1";
         await client.PostAsJsonAsync("/api/Auth/register", new { email, password });
@@ -93,6 +97,7 @@ public class AuthApiTests : IClassFixture<TestApiFactory>
     {
         // Arrange
         var client = _factory.CreateClient();
+        await TestApiFactory.AddCsrfTokenAsync(client);
         var email = $"{Guid.NewGuid()}@test.local";
         var password = $"Tt-{Guid.NewGuid()}!1";
         await client.PostAsJsonAsync("/api/Auth/register", new { email, password });
@@ -110,6 +115,7 @@ public class AuthApiTests : IClassFixture<TestApiFactory>
     {
         // Arrange
         var client = _factory.CreateClient();
+        await TestApiFactory.AddCsrfTokenAsync(client);
         var email = $"{Guid.NewGuid()}@test.local";
         var password = $"Tt-{Guid.NewGuid()}!1";
         await client.PostAsJsonAsync("/api/Auth/register", new { email, password });

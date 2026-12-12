@@ -1,8 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.DependencyInjection;
 using System.Net;
 using System.Net.Http.Json;
-using WPFW_opdracht.Data.Entities;
 using WPFW_opdracht.Dtos;
 
 namespace WPFW.Tests;
@@ -16,26 +13,6 @@ public class ProjectsApiTests : IClassFixture<TestApiFactory>
     public ProjectsApiTests(TestApiFactory factory)
     {
         _factory = factory;
-    }
-
-    private async Task<HttpClient> CreateClientWithRoleAsync(string? role)
-    {
-        var client = _factory.CreateClient();
-        var email = $"{Guid.NewGuid()}@test.local";
-        var password = $"Tt-{Guid.NewGuid()}!1";
-
-        await client.PostAsJsonAsync("/api/Auth/register", new { email, password });
-
-        if (role is not null)
-        {
-            using var scope = _factory.Services.CreateScope();
-            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
-            var user = await userManager.FindByEmailAsync(email);
-            await userManager.AddToRoleAsync(user!, role);
-        }
-        await client.PostAsJsonAsync("/api/Auth/login", new { email, password });
-
-        return client;
     }
 
     private async Task<ProjectResponse> CreateProjectAsync(HttpClient client)
@@ -64,7 +41,7 @@ public class ProjectsApiTests : IClassFixture<TestApiFactory>
     public async Task Create_AlsGast_Geeft403()
     {
         // Arrange
-        var client = await CreateClientWithRoleAsync(null);
+        var client = await _factory.CreateClientWithRoleAsync(null);
         var nieuw = new { title = "Test", description = "Omschrijving", category = "Web", date = DateTime.Today };
 
         // Act
@@ -74,13 +51,28 @@ public class ProjectsApiTests : IClassFixture<TestApiFactory>
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
+    [Fact]
+    public async Task Create_AlsEditorZonderCsrfToken_Geeft400()
+    {
+        // Arrange
+        var client = await _factory.CreateClientWithRoleAsync("Editor");
+        client.DefaultRequestHeaders.Remove("X-CSRF-TOKEN");
+        var nieuw = new { title = "Test", description = "Omschrijving", category = "Web", date = DateTime.Today };
+
+        // Act
+        var response = await client.PostAsJsonAsync("/api/projects", nieuw);
+
+        // Assert
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
     [Theory]
     [InlineData("Editor")]
     [InlineData("Admin")]      //ik test beide rollen in 1 test
     public async Task Create_AlsSchrijver_Geeft201EnIsOpvraagbaar(string role)
     {
         // Arrange
-        var client = await CreateClientWithRoleAsync(role);
+        var client = await _factory.CreateClientWithRoleAsync(role);
         var nieuw = new { title = "Mijn project", description = "Omschrijving", category = "Web", date = DateTime.Today };
 
         // Act
@@ -97,7 +89,7 @@ public class ProjectsApiTests : IClassFixture<TestApiFactory>
     public async Task GetAll_ZonderLogin_Geeft200EnBevatNieuwProject()
     {
         // Arrange
-        var editor = await CreateClientWithRoleAsync("Editor");
+        var editor = await _factory.CreateClientWithRoleAsync("Editor");
         var gemaakt = await CreateProjectAsync(editor);
         var anoniem = _factory.CreateClient();
 
@@ -114,7 +106,7 @@ public class ProjectsApiTests : IClassFixture<TestApiFactory>
     public async Task GetById_ZonderLogin_Geeft200EnJuistProject()
     {
         // Arrange
-        var editor = await CreateClientWithRoleAsync("Editor");
+        var editor = await _factory.CreateClientWithRoleAsync("Editor");
         var gemaakt = await CreateProjectAsync(editor);
         var anoniem = _factory.CreateClient();
 
@@ -144,7 +136,7 @@ public class ProjectsApiTests : IClassFixture<TestApiFactory>
     public async Task Create_OngeldigeRequest_Geeft400()
     {
         // Arrange
-        var client = await CreateClientWithRoleAsync("Editor");
+        var client = await _factory.CreateClientWithRoleAsync("Editor");
         var nieuw = new { title = "", description = "Omschrijving", category = "Web", date = DateTime.Today };
 
         // Act
@@ -160,7 +152,7 @@ public class ProjectsApiTests : IClassFixture<TestApiFactory>
     public async Task Update_AlsSchrijver_Geeft204EnWijzigtProject(string role)
     {
         // Arrange
-        var client = await CreateClientWithRoleAsync(role);
+        var client = await _factory.CreateClientWithRoleAsync(role);
         var gemaakt = await CreateProjectAsync(client);
         var gewijzigd = new { title = "Gewijzigd project", description = "Nieuwe omschrijving", category = "Design", date = DateTime.Today };
 
@@ -177,7 +169,7 @@ public class ProjectsApiTests : IClassFixture<TestApiFactory>
     public async Task Update_OnbekendId_Geeft404()
     {
         // Arrange
-        var client = await CreateClientWithRoleAsync("Editor");
+        var client = await _factory.CreateClientWithRoleAsync("Editor");
         var gewijzigd = new { title = "Gewijzigd project", description = "Nieuwe omschrijving", category = "Design", date = DateTime.Today };
 
         // Act
@@ -191,7 +183,7 @@ public class ProjectsApiTests : IClassFixture<TestApiFactory>
     public async Task Update_OngeldigeRequest_Geeft400()
     {
         // Arrange
-        var client = await CreateClientWithRoleAsync("Editor");
+        var client = await _factory.CreateClientWithRoleAsync("Editor");
         var gewijzigd = new { title = "", description = "Nieuwe omschrijving", category = "Design", date = DateTime.Today };
 
         // Act
@@ -207,7 +199,7 @@ public class ProjectsApiTests : IClassFixture<TestApiFactory>
     public async Task Delete_AlsSchrijver_Geeft204EnDaarna404(string role)
     {
         // Arrange
-        var client = await CreateClientWithRoleAsync(role);
+        var client = await _factory.CreateClientWithRoleAsync(role);
         var gemaakt = await CreateProjectAsync(client);
 
         // Act
@@ -223,7 +215,7 @@ public class ProjectsApiTests : IClassFixture<TestApiFactory>
     public async Task Delete_OnbekendId_Geeft404()
     {
         // Arrange
-        var client = await CreateClientWithRoleAsync("Editor");
+        var client = await _factory.CreateClientWithRoleAsync("Editor");
 
         // Act
         var response = await client.DeleteAsync("/api/projects/999999");
@@ -263,7 +255,7 @@ public class ProjectsApiTests : IClassFixture<TestApiFactory>
     public async Task Update_AlsGast_Geeft403()
     {
         // Arrange
-        var client = await CreateClientWithRoleAsync(null);
+        var client = await _factory.CreateClientWithRoleAsync(null);
         var gewijzigd = new { title = "Gewijzigd project", description = "Nieuwe omschrijving", category = "Design", date = DateTime.Today };
 
         // Act
@@ -277,7 +269,7 @@ public class ProjectsApiTests : IClassFixture<TestApiFactory>
     public async Task Delete_AlsGast_Geeft403()
     {
         // Arrange
-        var client = await CreateClientWithRoleAsync(null);
+        var client = await _factory.CreateClientWithRoleAsync(null);
 
         // Act
         var response = await client.DeleteAsync("/api/projects/1");
