@@ -45,7 +45,7 @@ export default function Layout() {
         <Outlet />
       </main>
 
-      <footer className={styles.footer}>Portfolio van Boran Narci</footer>
+      <footer className={styles.footer}>Portfolio van Boran Narci - VERSIE 2</footer>
     </div>
   );
 }
