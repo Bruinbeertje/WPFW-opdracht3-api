@@ -6,6 +6,9 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using WPFW_opdracht;
 using WPFW_opdracht.Data.Entities;
+// alle testklassen delen één testdatabase, dus niet tegelijk opstarten
+[assembly: CollectionBehavior(DisableTestParallelization = true)]
+
 namespace WPFW.Tests;
 
 public class TestApiFactory : WebApplicationFactory<Program>
