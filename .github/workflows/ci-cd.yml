@@ -112,14 +112,16 @@ jobs:
           az containerapp update -g "$RESOURCE_GROUP" -n "$API_APP" \
             --image "$IMAGE_PREFIX/portfolio-api:$GITHUB_SHA" --output none
           az containerapp ingress enable -g "$RESOURCE_GROUP" -n "$API_APP" \
-            --type internal --target-port 8080 --transport auto --output none
+            --type external --target-port 8080 --transport auto --output none
       - name: Nieuwe frontend-versie
         run: |
           set -euo pipefail
-          # binnen de omgeving bereikt nginx de interne API via de app-naam
+          # Express kent de app-naam niet als de API slaapt, dus het openbare adres
+          API_HOST=$(az containerapp show -g "$RESOURCE_GROUP" -n "$API_APP" \
+            --query properties.configuration.ingress.fqdn -o tsv)
           az containerapp update -g "$RESOURCE_GROUP" -n "$WEB_APP" \
             --image "$IMAGE_PREFIX/portfolio-web:$GITHUB_SHA" \
-            --set-env-vars "API_ORIGIN=http://$API_APP" --output none
+            --set-env-vars "API_ORIGIN=https://$API_HOST" --output none
           az containerapp ingress enable -g "$RESOURCE_GROUP" -n "$WEB_APP" \
             --type external --target-port 8080 --transport auto --output none
       - name: URL in de workflow tonen
